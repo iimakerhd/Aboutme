@@ -1,14 +1,5 @@
 # Aboutme
 
-Video editing commission portfolio for iimakerhd.
+Portfolio of iimakerhd, a gaming video editor. Clip compilations, montages and shorts.
 
-A single-file static site: everything lives in `index.html`.
-
-## Edit
-
-- Videos: update the `works` list near the bottom of `index.html`
-- Prices: replace the `$XX` placeholders
-
-## Publish
-
-Settings, Pages, then deploy from the `main` branch root.
+Live site: https://iimakerhd.github.io/Aboutme/
