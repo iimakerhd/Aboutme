@@ -67,8 +67,20 @@ section{padding:56px 0}
 h2{font-weight:500;font-size:28px;letter-spacing:-.01em;margin:0 0 24px}
 .label{display:block;font:400 12px/1 var(--mono);color:var(--t3);margin-bottom:12px}
 
-.works{display:grid;gap:16px;grid-template-columns:repeat(2,1fr)}
-.works .card:first-child{grid-column:1/-1}
+.cat{margin-bottom:40px}
+.cat:last-child{margin-bottom:0}
+.cat-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.cat-head h3{font-weight:500;font-size:18px;margin:0}
+.nav{display:flex;align-items:center;gap:8px}
+.nav .count{font:400 12px/1 var(--mono);color:var(--t3);margin-right:4px}
+.arrow{width:40px;height:40px;border-radius:8px;border:0;background:transparent;color:var(--t1);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;display:grid;place-items:center;transition:background-color .15s var(--ease),opacity .15s var(--ease)}
+.arrow:hover:not(:disabled){background:var(--surface)}
+.arrow:disabled{opacity:.35;cursor:default}
+.arrow svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.track-s{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.track-s::-webkit-scrollbar{display:none}
+.track-s .card{flex:0 0 100%;scroll-snap-align:start}
+.cat.single .track-s .card{flex-basis:calc(50% - 8px)}
 .card{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
 .card:hover{background:var(--raised)}
 .video{position:relative;aspect-ratio:16/9;background:#000}
@@ -93,7 +105,7 @@ footer{padding:24px 0 40px;color:var(--t3);font-size:13px;border-top:1px solid v
 
 @media (max-width:720px){
   .hero{padding-top:48px}
-  .works{grid-template-columns:1fr}
+  .cat.single .track-s .card{flex-basis:100%}
   .row{grid-template-columns:1fr;gap:4px}
   .ruler span:nth-child(even){display:none}
 }
@@ -125,7 +137,7 @@ footer{padding:24px 0 40px;color:var(--t3);font-size:13px;border-top:1px solid v
   <section id="work">
     <span class="label">01 / Work</span>
     <h2>Previous work</h2>
-    <div class="works" id="works"></div>
+    <div id="works"></div>
   </section>
 
   <section id="services">
@@ -150,15 +162,39 @@ footer{padding:24px 0 40px;color:var(--t3);font-size:13px;border-top:1px solid v
 </div>
 
 <script>
-// Edit this list to add or change portfolio videos. "id" is the part after v= in a YouTube link.
-const works = [
-  {url:"https://youtu.be/ukyUZQo4Dbw", id:"ukyUZQo4Dbw", title:"League of Legends moments compilation", desc:"Long-form clip compilation", tag:"10:03"},
-  {url:"https://youtube.com/shorts/pkXGQV8Apk4", id:"pkXGQV8Apk4", title:"Short-form clip edit", desc:"Vertical short", tag:"Short"},
-  {url:"https://youtu.be/w99dUr5wtPQ", id:"w99dUr5wtPQ", title:"Gaming edit", desc:"Clip edit", tag:"Video"}
+// Edit categories and videos here. "id" is the part after v= (or /shorts/) in a YouTube link.
+const categories = [
+  {name:"Compilations", items:[
+    {url:"https://youtu.be/ukyUZQo4Dbw", id:"ukyUZQo4Dbw", title:"League of Legends Moments 07", desc:"Long-form clip compilation", tag:"10:03"},
+    {url:"https://youtu.be/w99dUr5wtPQ", id:"w99dUr5wtPQ", title:"League of Legends compilation", desc:"Long-form clip compilation", tag:"Video"}
+  ]},
+  {name:"Shorts", items:[
+    {url:"https://youtube.com/shorts/pkXGQV8Apk4", id:"pkXGQV8Apk4", title:"Short-form clip edit", desc:"Vertical short", tag:"Short"}
+  ]}
 ];
-document.getElementById("works").innerHTML = works.map(w =>
-  `<a class="card" href="${w.url}" target="_blank" rel="noopener"><div class="video"><img src="https://i.ytimg.com/vi/${w.id}/maxresdefault.jpg" alt="${w.title}" loading="lazy" onload="if(this.naturalWidth<200)this.src=this.src.replace('maxresdefault','hqdefault')" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')"><span class="play"></span></div><div class="info"><div><h3>${w.title}</h3><p>${w.desc}</p></div><span>${w.tag}</span></div></a>`
-).join("");
+const card = w => `<a class="card" href="${w.url}" target="_blank" rel="noopener"><div class="video"><img src="https://i.ytimg.com/vi/${w.id}/maxresdefault.jpg" alt="${w.title}" loading="lazy" onload="if(this.naturalWidth<200)this.src=this.src.replace('maxresdefault','hqdefault')" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')"><span class="play"></span></div><div class="info"><div><h3>${w.title}</h3><p>${w.desc}</p></div><span>${w.tag}</span></div></a>`;
+const chev = d => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;
+document.getElementById("works").innerHTML = categories.map((c,i) => {
+  const multi = c.items.length > 1;
+  const nav = multi ? `<div class="nav"><span class="count" data-count="${i}">1 / ${c.items.length}</span><button class="arrow" type="button" data-dir="-1" data-cat="${i}" aria-label="Previous video">${chev("M10 3L5 8l5 5")}</button><button class="arrow" type="button" data-dir="1" data-cat="${i}" aria-label="Next video">${chev("M6 3l5 5-5 5")}</button></div>` : "";
+  return `<div class="cat${multi ? "" : " single"}"><div class="cat-head"><h3>${c.name}</h3>${nav}</div><div class="track-s" data-track="${i}">${c.items.map(card).join("")}</div></div>`;
+}).join("");
+categories.forEach((c,i) => {
+  if (c.items.length < 2) return;
+  const tr = document.querySelector(`[data-track="${i}"]`);
+  const prev = document.querySelector(`[data-cat="${i}"][data-dir="-1"]`);
+  const next = document.querySelector(`[data-cat="${i}"][data-dir="1"]`);
+  const count = document.querySelector(`[data-count="${i}"]`);
+  const update = () => {
+    const idx = Math.round(tr.scrollLeft / (tr.clientWidth + 16));
+    count.textContent = `${idx + 1} / ${c.items.length}`;
+    prev.disabled = idx <= 0;
+    next.disabled = idx >= c.items.length - 1;
+  };
+  [prev, next].forEach(b => b.onclick = () => tr.scrollBy({left: Number(b.dataset.dir) * (tr.clientWidth + 16), behavior: "smooth"}));
+  tr.addEventListener("scroll", update, {passive:true});
+  update();
+});
 document.getElementById("copy").onclick = () => {
   const h = document.getElementById("hint");
   (navigator.clipboard ? navigator.clipboard.writeText("iimakerhd") : Promise.reject())
