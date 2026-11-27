@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iimakerhd | Gaming video editor</title>
+<meta name="description" content="Gaming video editing: clip compilations, montages and shorts. Open for commissions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f1012;--surface:#16181b;--raised:#1d2024;
+  --line:rgba(236,236,238,.09);
+  --t1:#ececee;--t2:#a1a4ab;--t3:#72767e;
+  --accent:#ff5a4f;--accent-ink:#ff5a4f;
+  --btn:#ececee;--btn-ink:#0f1012;
+  --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+@media (prefers-color-scheme:light){:root{
+  --bg:#f7f7f8;--surface:#ffffff;--raised:#eeeef0;
+  --line:rgba(23,24,26,.1);
+  --t1:#17181a;--t2:#55585f;--t3:#7b7f87;
+  --accent:#e5483d;--accent-ink:#c2352b;
+  --btn:#17181a;--btn-ink:#f7f7f8;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--t1);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+nav{display:flex;justify-content:space-between;align-items:center;height:72px}
+nav b{font-weight:500;font-size:16px}
+nav div{display:flex;gap:24px}
+nav a{text-decoration:none;color:var(--t2);font-size:14px;transition:color .15s var(--ease)}
+nav a:hover{color:var(--t1)}
+
+.hero{padding:72px 0 48px}
+.hero h1{font-weight:500;font-size:clamp(36px,6vw,60px);line-height:1.08;letter-spacing:-.02em;margin:0 0 20px;max-width:14em}
+.hero p{color:var(--t2);font-size:18px;max-width:34em;margin:0 0 32px}
+.btn{display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:8px;background:var(--btn);color:var(--btn-ink);text-decoration:none;font-weight:500;font-size:15px;margin:0 8px 8px 0;transition:opacity .15s var(--ease),background-color .15s var(--ease)}
+.btn:hover{opacity:.88}
+.btn:active{transform:scale(.98)}
+button.btn{border:0;font-family:var(--sans);cursor:pointer}
+.hint{font-size:12px;color:var(--t3)}
+.btn.alt{background:transparent;color:var(--t1);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.alt:hover{background:var(--surface);opacity:1}
+
+/* timeline: the one rich moment */
+.tl{margin-top:56px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;position:relative;overflow:hidden}
+.ruler{display:flex;justify-content:space-between;padding:0 0 8px 40px;font:400 11px/1 var(--mono);color:var(--t3);border-bottom:1px solid var(--line);margin-bottom:12px}
+.track{display:flex;align-items:center;height:32px;margin-bottom:8px}
+.track:last-child{margin-bottom:0}
+.track i{flex:0 0 40px;font:400 11px/1 var(--mono);color:var(--t3);font-style:normal}
+.lane{position:relative;flex:1;height:32px}
+.clip{position:absolute;top:0;height:32px;border-radius:6px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line)}
+.clip.hot{background:var(--accent);box-shadow:none}
+.playhead{position:absolute;top:16px;bottom:16px;left:calc(40px + 16px + (100% - 72px) * .62);width:1px;background:var(--accent)}
+.playhead::before{content:"";position:absolute;top:-4px;left:-4px;width:9px;height:9px;border-radius:2px;background:var(--accent)}
+
+section{padding:56px 0}
+h2{font-weight:500;font-size:28px;letter-spacing:-.01em;margin:0 0 24px}
+.label{display:block;font:400 12px/1 var(--mono);color:var(--t3);margin-bottom:12px}
+
+.works{display:grid;gap:16px;grid-template-columns:repeat(2,1fr)}
+.works .card:first-child{grid-column:1/-1}
+.card{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.card:hover{background:var(--raised)}
+.video{position:relative;aspect-ratio:16/9;background:#000}
+.video img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.play{position:absolute;left:16px;bottom:16px;width:44px;height:44px;border-radius:8px;background:var(--btn);display:grid;place-items:center}
+.play::before{content:"";margin-left:3px;border-left:12px solid var(--btn-ink);border-top:8px solid transparent;border-bottom:8px solid transparent}
+.info{display:flex;justify-content:space-between;gap:16px;padding:16px 20px}
+.info h3{font-weight:500;font-size:16px;margin:0}
+.info p{margin:0;color:var(--t2);font-size:14px}
+.info span{font:400 12px/24px var(--mono);color:var(--t3);white-space:nowrap}
+
+.rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:200px 1fr auto;gap:24px;align-items:baseline;padding:20px 0;border-bottom:1px solid var(--line)}
+.row h3{font-weight:500;font-size:17px;margin:0}
+.row p{margin:0;color:var(--t2);font-size:15px}
+.row .mono{color:var(--t1);font-size:14px}
+
+.contact{padding:48px 0 32px}
+.contact h2{font-size:clamp(28px,5vw,44px);max-width:12em}
+.contact p{color:var(--t2);max-width:30em;margin:0 0 28px}
+footer{padding:24px 0 40px;color:var(--t3);font-size:13px;border-top:1px solid var(--line)}
+
+@media (max-width:720px){
+  .hero{padding-top:48px}
+  .works{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr;gap:4px}
+  .ruler span:nth-child(even){display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <b>iimakerhd</b>
+    <div><a href="#work">Work</a><a href="#services">Services</a><a href="#contact">Contact</a></div>
+  </nav>
+
+  <header class="hero">
+    <h1>Gaming video editing, from shorts to long-form</h1>
+    <p>Clip compilations, montages and shorts, cut for pacing and sound. Open for commissions.</p>
+    <a class="btn" href="#contact">Get a quote</a>
+    <a class="btn alt" href="#work">See my work</a>
+
+    <div class="tl" aria-hidden="true">
+      <div class="ruler"><span>00:00</span><span>00:15</span><span>00:30</span><span>00:45</span><span>01:00</span></div>
+      <div class="track"><i>V2</i><div class="lane"><div class="clip" style="left:8%;width:18%"></div><div class="clip hot" style="left:54%;width:16%"></div></div></div>
+      <div class="track"><i>V1</i><div class="lane"><div class="clip" style="left:0;width:22%"></div><div class="clip" style="left:23%;width:31%"></div><div class="clip" style="left:55%;width:12%"></div><div class="clip" style="left:68%;width:32%"></div></div></div>
+      <div class="track"><i>A1</i><div class="lane"><div class="clip" style="left:0;width:100%"></div></div></div>
+      <div class="playhead"></div>
+    </div>
+  </header>
+
+  <section id="work">
+    <span class="label">01 / Work</span>
+    <h2>Previous work</h2>
+    <div class="works" id="works"></div>
+  </section>
+
+  <section id="services">
+    <span class="label">02 / Services</span>
+    <h2>What I cut</h2>
+    <div class="rows">
+      <div class="row"><h3>Short-form</h3><p>Shorts, Reels and TikToks with captions, punch-ins and sound design</p><span class="mono">From $XX</span></div>
+      <div class="row"><h3>Clips and montages</h3><p>Gaming highlights with pacing, transitions, SFX and music sync</p><span class="mono">From $XX</span></div>
+      <div class="row"><h3>Long-form</h3><p>Full YouTube videos with cuts, b-roll, graphics and color</p><span class="mono">From $XX</span></div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <span class="label">03 / Contact</span>
+    <h2>Send me your footage</h2>
+    <p>DM me on Discord with what you need and I'll send a quote.</p>
+    <button class="btn" id="copy" type="button">Discord: iimakerhd</button>
+    <span class="mono hint" id="hint"></span>
+  </section>
+
+  <footer>&copy; <span id="yr"></span> iimakerhd</footer>
+</div>
+
+<script>
+// Edit this list to add or change portfolio videos. "id" is the part after v= in a YouTube link.
+const works = [
+  {url:"https://youtu.be/ukyUZQo4Dbw", id:"ukyUZQo4Dbw", title:"League of Legends moments compilation", desc:"Long-form clip compilation", tag:"10:03"},
+  {url:"https://youtube.com/shorts/pkXGQV8Apk4", id:"pkXGQV8Apk4", title:"Short-form clip edit", desc:"Vertical short", tag:"Short"},
+  {url:"https://youtu.be/w99dUr5wtPQ", id:"w99dUr5wtPQ", title:"Gaming edit", desc:"Clip edit", tag:"Video"}
+];
+document.getElementById("works").innerHTML = works.map(w =>
+  `<a class="card" href="${w.url}" target="_blank" rel="noopener"><div class="video"><img src="https://i.ytimg.com/vi/${w.id}/maxresdefault.jpg" alt="${w.title}" loading="lazy" onload="if(this.naturalWidth<200)this.src=this.src.replace('maxresdefault','hqdefault')" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')"><span class="play"></span></div><div class="info"><div><h3>${w.title}</h3><p>${w.desc}</p></div><span>${w.tag}</span></div></a>`
+).join("");
+document.getElementById("copy").onclick = () => {
+  const h = document.getElementById("hint");
+  (navigator.clipboard ? navigator.clipboard.writeText("iimakerhd") : Promise.reject())
+    .then(() => h.textContent = "Username copied", () => h.textContent = "Username: iimakerhd");
+};
+document.getElementById("yr").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
